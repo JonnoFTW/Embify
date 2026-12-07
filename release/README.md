@@ -6,8 +6,8 @@ Run these commands in the download directory, using the name of the archive you 
 
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
-tar -xzf embify-0.1.0-linux-x64.tar.gz
-cd embify-0.1.0-linux-x64
+tar -xzf embify-0.1.1-linux-x64.tar.gz
+cd embify-0.1.1-linux-x64
 sudo ./install.sh
 ```
 
@@ -20,8 +20,8 @@ The installer preserves your vector database and audiobook playlists. Open **Mus
 Use Python 3.11 or newer and the .NET 8 SDK on Linux. The script downloads pinned assets, verifies their hashes, builds from the current source and publishes a self-contained worker. The local post-build installation is disabled for this packaging build.
 
 ```sh
-python3 release/build.py --version 0.1.0
-python3 release/build.py --version 0.1.0 --cuda
+python3 release/build.py --version 0.1.1
+python3 release/build.py --version 0.1.1 --cuda
 ```
 
 Archives and SHA256SUMS are written to `dist/releases/`. The model and extension are cached in `dist/linux-x64/data/embify/`. Only source, documentation and packaging scripts belong in Git. Release archives are attached to GitHub Releases.

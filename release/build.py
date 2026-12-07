@@ -98,7 +98,7 @@ def main():
             "sqlite-vector-LICENSE.txt": "https://raw.githubusercontent.com/sqliteai/sqlite-vector/1.2.0/LICENSE.md",
             "clap-LICENSE.txt": "https://raw.githubusercontent.com/LAION-AI/CLAP/main/LICENSE",
             "mathnet-LICENSE.txt": "https://raw.githubusercontent.com/mathnet/mathnet-numerics/v5.0.0/LICENSE.md",
-            "sqlitepclraw-LICENSE.txt": "https://raw.githubusercontent.com/ericsink/SQLitePCL.raw/v2.1.6/LICENSE.TXT",
+            "sqlitepclraw-LICENSE.txt": "https://raw.githubusercontent.com/ericsink/SQLitePCL.raw/v3.0.5/LICENSE.TXT",
             "efcore-LICENSE.txt": "https://raw.githubusercontent.com/dotnet/efcore/v8.0.22/LICENSE.txt",
             "runtime-LICENSE.txt": "https://raw.githubusercontent.com/dotnet/runtime/v8.0.22/LICENSE.TXT",
             "runtime-THIRD-PARTY-NOTICES.txt": "https://raw.githubusercontent.com/dotnet/runtime/v8.0.22/THIRD-PARTY-NOTICES.TXT",
@@ -107,13 +107,14 @@ def main():
         ort = nuget / provider.lower() / "1.23.2"
         for filename in ("LICENSE", "ThirdPartyNotices.txt"):
             shutil.copy2(ort / filename, notices / ("onnxruntime-" + filename + ".txt"))
+        shutil.copy2(nuget / "sqlite/3.53.4/LICENSE.txt", notices / "SQLite-LICENSE.txt")
         for filename, url in sources.items():
             download(url, notices / filename)
         archive = output / (name + ".tar.gz")
         with tarfile.open(archive, "w:gz") as packed:
             packed.add(package, arcname=name)
         print(f"Built {archive}", flush=True)
-    archives = sorted(output.glob("embify-*.tar.gz"))
+    archives = sorted(output.glob(f"embify-{args.version}-linux-x64*.tar.gz"))
     (output / "SHA256SUMS").write_text("".join(f"{digest(path)}  {path.name}\n" for path in archives))
 
 if __name__ == "__main__":

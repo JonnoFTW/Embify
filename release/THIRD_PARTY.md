@@ -9,8 +9,8 @@ The release includes upstream components under their respective licenses. Full l
 | ONNX Runtime 1.23.2 | MIT | https://github.com/microsoft/onnxruntime |
 | .NET runtime and System.Numerics.Tensors | MIT and bundled third-party notices | https://github.com/dotnet/runtime |
 | Microsoft.Data.Sqlite 8.0.22 | MIT | https://github.com/dotnet/efcore |
-| SQLitePCLRaw 2.1.6 | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw |
-| SQLite | Public domain | https://sqlite.org/copyright.html |
+| SQLitePCLRaw 3.0.5 | Apache-2.0 | https://github.com/ericsink/SQLitePCL.raw |
+| SQLite 3.53.4 | Public domain | https://sqlite.org/copyright.html |
 | MathNet.Numerics 5.0.0 | MIT | https://github.com/mathnet/mathnet-numerics |
 
 Emby Server is installed separately and governed by Emby's terms. Its SDK assemblies supply compile-time plugin references.
