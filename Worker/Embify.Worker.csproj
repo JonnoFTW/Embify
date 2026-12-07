@@ -7,6 +7,12 @@
     <OrtPackage Condition="'$(OrtPackage)' == ''">Microsoft.ML.OnnxRuntime</OrtPackage>
     <OrtVersion>1.23.2</OrtVersion>
     <OrtVersion Condition="'$(OrtPackage)' == 'Microsoft.ML.OnnxRuntime.DirectML'">1.23.0</OrtVersion>
+    <EmbyRuntimeIdentifier Condition="'$(EmbyRuntimeIdentifier)' == ''">$(RuntimeIdentifier)</EmbyRuntimeIdentifier>
+    <EmbyRuntimeIdentifier Condition="'$(EmbyRuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</EmbyRuntimeIdentifier>
+    <EmbyAssetsDir Condition="'$(EmbyAssetsDir)' == ''">$(MSBuildProjectDirectory)/../dist/$(EmbyRuntimeIdentifier)/data/embify</EmbyAssetsDir>
+    <_VectorLibrary>vector.so</_VectorLibrary>
+    <_VectorLibrary Condition="$(EmbyRuntimeIdentifier.StartsWith('win-'))">vector.dll</_VectorLibrary>
+    <_VectorLibrary Condition="$(EmbyRuntimeIdentifier.StartsWith('osx-'))">vector.dylib</_VectorLibrary>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="$(OrtPackage)" Version="$(OrtVersion)" />
@@ -14,5 +20,13 @@
     <!-- Override the older SQLite bundle pulled in by Microsoft.Data.Sqlite. -->
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
     <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+  </ItemGroup>
+  <!-- Local runs need the staged assets beside the executable. Install/release builds
+       place them in the data directory separately from the published worker. -->
+  <ItemGroup>
+    <None Include="$(EmbyAssetsDir)/audio_model.onnx" Condition="Exists('$(EmbyAssetsDir)/audio_model.onnx')"
+          Link="audio_model.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+    <None Include="$(EmbyAssetsDir)/$(_VectorLibrary)" Condition="Exists('$(EmbyAssetsDir)/$(_VectorLibrary)')"
+          Link="$(_VectorLibrary)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>
 </Project>

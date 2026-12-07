@@ -32,6 +32,15 @@ The default worker uses CPU inference. To install a Linux NVIDIA worker, add `-p
 
 Make FFmpeg available to the Emby service. Embify detects the Linux package's `/opt/emby-server/bin/emby-ffmpeg` wrapper. For a custom installation set `EMBIFY_FFMPEG` to the absolute executable path in the service environment. Restart Emby to load a new plugin assembly. The worker creates `data/embify/embify-v1.db` when it first runs. Use **Music atlas → Refresh map** to see indexing coverage.
 
+For a manual worker check, build `Worker/Embify.Worker.csproj`. The build copies staged runtime assets into its output directory. Run from that directory and supply an operation and a JSON array on standard input; for example, on Linux:
+
+```sh
+cd Worker/bin/Debug/net8.0
+printf '[]' | ./Embify.Worker map
+```
+
+This creates a local `embify-v1.db` and returns `[]` for an empty database. In Rider, set the worker's working directory to its build output and supply an operation plus redirected JSON input. To use Embify with your library, build/install the plugin and restart Emby, which launches the worker with the installed data directory as its working directory.
+
 ### Audiobook playlists
 
 Create an Emby audio playlist containing the books in the desired reading order. Adding a multipart book expands it to its playable files. Use an **Audiobooks** library and set disc and track numbers on multipart books. Embify groups those files by album ID and returns the next book's complete file sequence in disc/track order. Playlist entries from other library types are ignored.

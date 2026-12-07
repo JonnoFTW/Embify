@@ -3,11 +3,27 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using MathNet.Numerics.LinearAlgebra;
 
+if (args.Length != 1 || args[0] is not ("index" or "rank" or "map"))
+{
+    Console.Error.WriteLine("Usage: Embify.Worker <index|rank|map> (JSON array on standard input).");
+    Console.Error.WriteLine("Emby normally starts this worker. For a manual run, use a working directory containing vector and audio_model.onnx.");
+    Environment.ExitCode = 1;
+    return;
+}
+
+var extension = OperatingSystem.IsWindows() ? "vector.dll" : OperatingSystem.IsMacOS() ? "vector.dylib" : "vector.so";
+var extensionPath = Path.GetFullPath(extension);
+if (!File.Exists(extensionPath))
+{
+    Console.Error.WriteLine($"Missing SQLite vector extension: {extensionPath}. Stage the runtime assets as described in README.md and rebuild, or run from the installed data/embify directory.");
+    Environment.ExitCode = 1;
+    return;
+}
+
 var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 using var db = new SqliteConnection("Data Source=embify-v1.db");
 db.Open();
-var extension = OperatingSystem.IsWindows() ? "vector.dll" : OperatingSystem.IsMacOS() ? "vector.dylib" : "vector.so";
-db.LoadExtension(Path.GetFullPath(extension), "sqlite3_vector_init");
+db.LoadExtension(extensionPath, "sqlite3_vector_init");
 using var setup = Cmd("""
     PRAGMA journal_mode=WAL;
     CREATE TABLE IF NOT EXISTS tracks(id INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL, embedding BLOB NOT NULL);
