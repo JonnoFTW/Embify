@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <InstallEmbyOnBuild Condition="'$(InstallEmbyOnBuild)' == ''">true</InstallEmbyOnBuild>
+    <EmbyPluginsDir Condition="'$(OS)' != 'Windows_NT'">/var/lib/emby/plugins</EmbyPluginsDir>
+    <EmbyPluginsDir Condition="'$(OS)' == 'Windows_NT'">C:\Destination</EmbyPluginsDir>
+    <EmbyDataDir Condition="'$(EmbyDataDir)' == ''">$(EmbyPluginsDir)/../data/embify</EmbyDataDir>
+    <EmbyRuntimeIdentifier Condition="'$(EmbyRuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</EmbyRuntimeIdentifier>
+    <EmbyAssetsDir Condition="'$(EmbyAssetsDir)' == ''">$(MSBuildProjectDirectory)/../dist/$(EmbyRuntimeIdentifier)/data/embify</EmbyAssetsDir>
+    <OrtPackage Condition="'$(OrtPackage)' == ''">Microsoft.ML.OnnxRuntime</OrtPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MediaBrowser.Server.Core" Version="4.10.0.24-beta2" />
+    <PackageReference Include="System.Memory" Version="4.6.0" PrivateAssets="all" />
+    <EmbeddedResource Include="Web/*" />
+  </ItemGroup>
+
+  <Target Name="InstallEmbyPlugin" AfterTargets="Build" Condition="'$(InstallEmbyOnBuild)' == 'true' And Exists('$(EmbyPluginsDir)')">
+    <PropertyGroup>
+      <_VectorLibrary>vector.so</_VectorLibrary>
+      <_VectorLibrary Condition="$(EmbyRuntimeIdentifier.StartsWith('win-'))">vector.dll</_VectorLibrary>
+      <_VectorLibrary Condition="$(EmbyRuntimeIdentifier.StartsWith('osx-'))">vector.dylib</_VectorLibrary>
+      <_WorkerArtifacts>$(MSBuildProjectDirectory)/obj/worker/$(Configuration)/$(EmbyRuntimeIdentifier)/$(OrtPackage)</_WorkerArtifacts>
+      <_WorkerPublish>$(_WorkerArtifacts)/install</_WorkerPublish>
+    </PropertyGroup>
+    <ItemGroup>
+      <_EmbyAsset Include="$(EmbyAssetsDir)/audio_model.onnx;$(EmbyAssetsDir)/$(_VectorLibrary)" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_EmbyAsset.Identity)')" Text="Missing %(_EmbyAsset.Identity). Stage the model and native sqlite-vector library as described in README.md." />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)/../Worker/Embify.Worker.csproj&quot; -c &quot;$(Configuration)&quot; -r &quot;$(EmbyRuntimeIdentifier)&quot; -p:OrtPackage=&quot;$(OrtPackage)&quot; --self-contained false --artifacts-path &quot;$(_WorkerArtifacts)&quot; -o &quot;$(_WorkerPublish)&quot;" />
+    <ItemGroup>
+      <_EmbyWorker Include="$(_WorkerPublish)/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_EmbyWorker)" DestinationFiles="@(_EmbyWorker->'$(EmbyDataDir)/worker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_EmbyAsset)" DestinationFolder="$(EmbyDataDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(EmbyPluginsDir)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Installed Embify in $(EmbyPluginsDir) with runtime files in $(EmbyDataDir)." />
+  </Target>
+</Project>

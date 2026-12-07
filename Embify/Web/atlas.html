@@ -1,0 +1,29 @@
+<div class="view flex flex-direction-column" data-role="page" data-controller="__plugin/embify.js" data-title="Music atlas">
+<style>
+.ea {overflow:auto;box-sizing:border-box;height:100%;padding:clamp(18px,4vw,64px);background:#10181b;color:#edf1ec;font:1rem/1.45 Inter,system-ui,sans-serif}
+.ea header,.ea .tools,.ea .legend {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.ea header {justify-content:space-between;margin-bottom:28px}
+.ea h1 {font-family:Georgia,serif;font-weight:400;line-height:1.1;font-size:clamp(36px,5vw,68px);letter-spacing:-.04em;margin:0}
+.ea p {color:#bac8c7;margin:.5em 0}
+.ea button,.ea input {background:#1e2b2f;color:inherit;border:1px solid #47585b;border-radius:7px;padding:.65em .9em;font:inherit}
+.ea button {cursor:pointer}.ea button:hover,.ea button:focus-visible,.ea input:focus-visible {border-color:#c1efd2;outline:1px solid #c1efd2}
+.ea .layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,28%);border:1px solid #354548;border-radius:16px;overflow:hidden}
+.ea .plot {background:radial-gradient(ellipse at center,#243a3d,#142125);position:relative;min-width:0}
+.ea canvas {width:100%;height:clamp(330px,57vh,680px);display:block;touch-action:none;cursor:crosshair}
+.ea .tools {justify-content:space-between;padding:14px 18px;color:#b6c7c8;font-size:.85rem}
+.ea aside {padding:24px;background:#1c282b}.ea h2 {font:400 1.5rem Georgia,serif;margin:0 0 16px}
+.ea input {box-sizing:border-box;width:100%}.ea .results {max-height:36vh;overflow:auto;margin-top:14px}
+.ea .results button {display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #344246;border-radius:0;background:transparent}
+.ea .results button[aria-pressed=true] {background:#344746}.ea small {color:#b5c6c6;display:block}
+.ea .legend {margin:16px 0;font-size:.85rem;color:#bbc9c8}.ea .legend i {display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.ea .detail {padding:12px 18px;min-height:2.8em;border-top:1px solid #354548}.ea .detail strong {display:block}
+@media(max-width:760px){.ea .layout{grid-template-columns:1fr}.ea aside{padding:16px}.ea .results{max-height:190px}}
+</style>
+<main class="ea">
+<header><div><h1>Music atlas</h1><p>Explore tracks by how they sound. Nearby points have similar projected audio features.</p></div><button class="reload">Refresh map</button></header>
+<div class="layout"><section class="plot" aria-label="Audio similarity map"><div class="tools"><span class="status" role="status">Loading collection…</span><div><button class="minus" aria-label="Zoom out">−</button> <button class="plus" aria-label="Zoom in">+</button> <button class="fit">Fit</button></div></div>
+<canvas aria-label="Interactive PCA plot. Select a track in the searchable list for keyboard access."></canvas>
+<div class="detail" aria-live="polite"><strong>Select a track</strong><small>Click a point or choose a search result.</small></div></section>
+<aside><h2>Track finder</h2><input type="search" aria-label="Find a track, artist or album" placeholder="Track, artist or album"><div class="results"></div><button class="more" hidden>Show more</button></aside></div>
+<div class="legend" aria-label="Genre colors"></div>
+</main></div>

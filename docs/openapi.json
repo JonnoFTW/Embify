@@ -1,0 +1,206 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Embify",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/emby"
+    }
+  ],
+  "security": [
+    {
+      "EmbyToken": []
+    }
+  ],
+  "paths": {
+    "/Embify/v1/Next": {
+      "post": {
+        "operationId": "getContinuation",
+        "summary": "Select the next ordered playback unit",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Continuation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Emby user authentication required"
+          },
+          "default": {
+            "description": "Emby HTTP error. Body may be plain text."
+          },
+          "400": {
+            "description": "Invalid mode, ID or exclusion count"
+          },
+          "404": {
+            "description": "Seed or explicit playlist unavailable to the signed-in user"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NextRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Embify/v1/Map": {
+      "get": {
+        "operationId": "getLibraryMap",
+        "summary": "Project indexed music visible to the current user",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Map"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Emby user authentication required"
+          },
+          "default": {
+            "description": "Emby HTTP error. Body may be plain text."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "EmbyToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Emby-Token"
+      }
+    },
+    "schemas": {
+      "NextRequest": {
+        "type": "object",
+        "properties": {
+          "Mode": {
+            "type": "string",
+            "enum": [
+              "track",
+              "album",
+              "audiobook"
+            ]
+          },
+          "SeedItemId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "ExcludeItemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "maxItems": 4096
+          },
+          "PlaylistId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "description": "Optional audiobook playlist context. When omitted, discover a unique accessible playlist containing the seed book."
+          }
+        },
+        "required": [
+          "Mode",
+          "SeedItemId"
+        ]
+      },
+      "Continuation": {
+        "type": "object",
+        "properties": {
+          "Reason": {
+            "type": "string",
+            "description": "similarity, metadata, nextInPlaylist, exhausted, missingAlbum, missingPlaylist, playlistEnded, seedNotInPlaylist or ambiguousPlaylist"
+          },
+          "ItemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          },
+          "PlaylistId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "description": "Resolved audiobook playlist ID, when one was selected. Persist with the playback queue."
+          }
+        },
+        "required": [
+          "Reason",
+          "ItemIds"
+        ]
+      },
+      "Map": {
+        "type": "object",
+        "properties": {
+          "Total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "Points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          }
+        },
+        "required": [
+          "Total",
+          "Points"
+        ]
+      },
+      "Point": {
+        "type": "object",
+        "properties": {
+          "ItemId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Artist": {
+            "type": "string"
+          },
+          "Album": {
+            "type": "string"
+          },
+          "Genre": {
+            "type": "string"
+          },
+          "X": {
+            "type": "number",
+            "format": "double"
+          },
+          "Y": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": [
+          "ItemId",
+          "X",
+          "Y"
+        ]
+      }
+    }
+  }
+}

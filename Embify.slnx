@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Embify/Embify.csproj" />
+  <Project Path="Worker/Embify.Worker.csproj" />
+</Solution>
